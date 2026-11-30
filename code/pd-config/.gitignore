@@ -1,0 +1,5 @@
+# TI-licensed material (SRAS 2714 internal-use licence): never commit.
+# Regenerate with ./fetch-ti-assets.sh and the steps in README.md.
+ti/
+image/
+flasher/pd_image.h
