@@ -1,31 +1,44 @@
 # parsnip-node
 
-A rugged, self-contained Meshtastic/MeshCore LoRa node for outdoor use. It combines an
-ESP32-S3 host, an Ebyte E22P-915M30S LoRa module (SX1262 + PA, up to 30 dBm / 1 W), and a
-u-blox NEO-F10N dual-band (L1 + L5) GNSS receiver, and runs off two 21700 Li-ion cells
-in series that charge over USB-C PD or solar. Designed in KiCad for 915 MHz operation in
-Canada under ISED RSS-247.
-
-The aim is a node that non-technical people can use without a phone: one of the
-longest-range, best-value LoRa front ends, accurate GNSS, days of runtime, and protection
-on every external port.
+**A rugged Meshtastic LoRa node with a 1 W radio, dual-band GNSS and two 21700 cells on a
+60 × 130 mm board.**
 
 <p align="center">
   <picture>
     <source srcset="lib/img/render-spin.avif" type="image/avif">
     <img src="lib/img/render-spin.jpg" alt="parsnip-node v2 on a turntable: E-Ink module on the front, two 21700 cells on the back" width="540">
   </picture>
-  <br><sub>Render, see (<a href="code/render/render.sh">code/render</a>), with two 21700 cells and the optional WeAct 3.7" E-Ink module on M2 standoffs and a clear top plate. The display mount is a mock-up, not part of the board yet.</sub>
+  <br><sub>Blender render (<a href="code/render/">code/render</a>) with two 21700 cells and the optional WeAct 3.7" E-Ink module on M2 standoffs under a clear top plate. The display mount is a mock-up, not part of the board yet (<a href="docs/display-mount.md">display-mount.md</a>).</sub>
 </p>
 
-## Status
+<p align="center">
+  ESP32-S3 · E22P-915M30S, 30 dBm · NEO-F10N, L1 + L5 · 2S 21700, MAX17320 BMS · USB-C PD in and out · 4 layers, KiCad
+</p>
 
-**v2 (this design):** schematic complete, PCB placed and fully routed (478 footprints, every
-net one piece of copper). Prototype fab and assembly are being arranged with PCBWay.
-Firmware bring-up starts once boards arrive.
+A self-contained Meshtastic node for outdoor use in Canada. An ESP32-S3 runs the mesh
+firmware, an Ebyte E22P-915M30S (SX1262 + PA) transmits up to 30 dBm (1 W) at 915 MHz,
+and a u-blox NEO-F10N receives GNSS on L1 and L5. Two 21700 Li-ion cells in series power
+it and charge over USB-C PD or solar.
 
-**v1** (single 18650, XIAO ESP32-C6, 55 x 100 mm) was built and field-tested; photos are
-at the [bottom](#v1-in-the-field). The design log is in [JOURNAL.md](JOURNAL.md).
+The aim is a node that non-technical people can use without a phone. The runtime target is
+1 to 3 days with the receiver always on (not yet measured on v2). The USB-C, antenna,
+solar, I2C, SPI expansion and LED ports have ESD or surge protection.
+
+## Status (December 2026)
+
+> [!NOTE]
+> v2 has not been built yet, so nothing on this page is tested on hardware. v1 (single
+> 18650, XIAO ESP32-C6, 55 × 100 mm) was built and field-tested; photos are at the
+> [bottom](#v1-in-the-field).
+
+- [x] Schematic complete, ERC 0 errors
+- [x] Layout: 478 footprints placed, fully routed, DRC 0 errors
+- [ ] Prototype run: 5 assembled boards from PCBWay (being quoted)
+- [ ] Bring-up: PD controller image, rails, RF
+- [ ] Meshtastic variant for this board
+- [ ] Display mount and enclosure
+
+The design log is in [JOURNAL.md](JOURNAL.md).
 
 ## Features
 
@@ -36,11 +49,11 @@ at the [bottom](#v1-in-the-field). The design log is in [JOURNAL.md](JOURNAL.md)
 | GNSS | NEO-F10N, L1 + L5 (NEO-M9N footprint-compatible fallback). Active antenna on SMA or U.FL, switched bias-tee, dual-band SAW, 6 dB pi pad. Coin-cell backup for hot starts. |
 | Battery | 2S 21700 Li-ion in SMD holders on the back. MAX17320 fuel gauge, protection and cell balancing. |
 | Charger | BQ25798 buck-boost NVDC charger with dual-input power mux (USB-C or solar). Regulated ~7-8.4 V system rail. |
-| USB-C | TPS25751 PD controller: sink, and source (OTG) up to 20 V @ 3 A. TPD8S300 OVP/ESD on CC/SBU, liquid detection. USB 2.0 full speed to the ESP32-S3. |
-| Rails | Two LM61460 low-EMI bucks (5 V, 3.3 V), synchronised 180 deg out of phase at 2 MHz. TPS25947-family eFuses on the 5 V and GNSS rails. |
+| USB-C | TPS25751 PD controller. Sinks 5, 9 or 15 V at 3 A (45 W); sources 5 or 9 V at 3 A (27 W) from the cells. Its configuration lives in an EEPROM that is flashed once ([code/pd-config](code/pd-config/README.md)). TPD8S300 OVP/ESD on CC/SBU, liquid detection. USB 2.0 full speed to the ESP32-S3. |
+| Rails | Two LM61460 low-EMI bucks (5 V, 3.3 V), synchronised 180° out of phase at 2 MHz. TPS25947-family eFuses on the 5 V and GNSS rails. |
 | Sensors | LSM6DSV16X 6-axis IMU, QMC6309 magnetometer. |
-| I/O | 16-pin GPIO expander header (TCAL9539), Qwiic and 2.54 mm I2C ports, SPI expansion, E-Ink header, 2 x WS2816B RGB LEDs plus an external LED port, debug UART. |
-| Board | 60 x 130 mm, 4 layers, 1.6 mm, ENIG, black mask. |
+| I/O | 16-pin GPIO expander header (TCAL9539), Qwiic and 2.54 mm I2C ports, SPI expansion, E-Ink header, 2 × WS2816B RGB LEDs plus an external LED port, debug UART. |
+| Board | 60 × 130 mm, 4 layers, 1.6 mm, ENIG, black mask. |
 
 All charger and battery-path parts are rated for 4S (caps 25 V minimum, mostly 50 V) even
 though the pack is 2S.
@@ -60,8 +73,8 @@ though the pack is 2S.
   </tr>
 </table>
 
-Power flows cells -> fuse -> MAX17320 protection FETs -> BQ25798 -> **VSYS** (regulated,
-not raw battery) -> the 3.3 V and 5 V bucks. The 5 V rail feeds the E22P, the LED port and
+Power flows cells → fuse → MAX17320 protection FETs → BQ25798 → **VSYS** (regulated,
+not raw battery) → the 3.3 V and 5 V bucks. The 5 V rail feeds the E22P, the LED port and
 the GNSS antenna bias. The GNSS module gets its own LDO and eFuse off 5 V. USB-C (through
 the PD controller) and solar each have their own FET path into the charger, and the
 first valid input wins.
@@ -141,23 +154,41 @@ block diagram, power tree, then the circuit sheets). Click a page for full size.
   </tr>
 </table>
 
-- 60 x 130 mm, 4 layers, 1.6 mm total, 1 oz copper on all layers, ENIG
-- Stackup (JLCPCB `JLC041611-7628` equivalent): F.Cu / 0.203 mm prepreg (Er 4.4) / In1 /
+- 60 × 130 mm, 4 layers, 1.6 mm total, 1 oz copper on all layers, ENIG
+- Stackup (JLCPCB `JLC041611-7628` equivalent): F.Cu / 0.203 mm prepreg (εr 4.4) / In1 /
   1.03 mm core / In2 / 0.203 mm prepreg / B.Cu
-- In1 is a solid GND reference for all RF. RF lines are 0.306 mm on F.Cu, 49-53 ohm
-  field-solved with mask, mostly CPWG with GND via fences well under lambda/20
+- In1 is a solid GND reference for all RF. RF lines are 0.306 mm on F.Cu, 49 to 53 Ω
+  field-solved with mask, mostly CPWG with GND via fences well under λ/20
 - ~2100 vias (0.3 mm and 0.2 mm drill), most of them GND stitching
 - The cell holders take most of the back, so everything above them is single-sided
 
-## Hardware
+## Building one
 
-| Part | Price |
-| --- | --- |
-| PCB + assembly ([BOM](production/parsnip-bom.csv)) | being quoted |
-| 2 x Samsung 58E 21700 cells [18650batterystore.com](https://www.18650batterystore.com/products/samsung-58e-21700-battery) | $40 CAD |
-| WeAct 3.7" E-Ink module, 240 x 416, optional [AliExpress](https://www.aliexpress.com/item/1005009712001279.html?mp=1) | $25 CAD |
+> [!WARNING]
+> This is an uncertified prototype. The E22P transmits up to 30 dBm (1 W): keep transmit
+> power and antenna gain within your local rules (ISED RSS-247 in Canada, FCC Part 15 in
+> the US). The board holds two Li-ion cells in series; use two cells of the same model,
+> bought together and at a similar charge.
 
-Production files (gerbers, BOM, pick-and-place) are in [production/](production/).
+| Item | Notes | Price |
+| --- | --- | --- |
+| PCB + assembly | [BOM](production/parsnip-bom.csv); 4 layers, impedance-controlled stackup | being quoted |
+| 2 × Samsung 58E 21700 cells | [18650batterystore.com](https://www.18650batterystore.com/products/samsung-58e-21700-battery) | $40 CAD |
+| 915 MHz antenna, SMA | TX stays off until one is attached | |
+| Active GNSS antenna, L1 + L5, SMA | Powered by the board's switched bias-tee | |
+| 2.4 GHz antenna, U.FL | For the ESP32-S3-WROOM-1U | |
+| MS621FE rechargeable coin cell | GNSS backup. Solder tabs, not reflowable: fitted by hand after assembly | |
+| WeAct 3.7" E-Ink module, 240 × 416 (optional) | [AliExpress](https://www.aliexpress.com/item/1005009712001279.html) | $25 CAD |
+
+The USB-C PD controller starts in a safe mode with charging and output off until its
+EEPROM holds a configuration, so first power has to come from the cells.
+[code/pd-config](code/pd-config/README.md) explains how to generate and flash that image
+(TI's licence keeps the image itself out of this repo).
+
+Production files (Gerbers, BOM, pick-and-place) are in [production/](production/). They are
+the 2026-11-18 set and predate the latest board changes; they will be re-exported and
+tagged as a release when the prototype order is placed.
+
 Datasheets for every IC, module and connector are in
 [docs/datasheets/](docs/datasheets/), sources in
 [SOURCES.md](docs/datasheets/SOURCES.md).
@@ -166,6 +197,9 @@ Datasheets for every IC, module and connector are in
 
 GPIO numbers are ESP32-S3 GPIO, not module pins. Reference designators can change during
 layout; the schematic is authoritative.
+
+<details>
+<summary><b>Show the pin map and I2C addresses</b></summary>
 
 #### LoRa: E22P-915M30S
 
@@ -225,12 +259,15 @@ NEO-M9N fallback. The F10N uses UART only.
 | PMIC (owned by the TPS25751) | BQ25798 charger | 0x6B |
 | PMIC | M24512 EEPROM (PD config) | 0x50 |
 
+</details>
+
 ## Firmware
 
-Firmware is a Meshtastic fork, tracked as the `firmware` submodule
-([LimesKey/firmware](https://github.com/LimesKey/firmware)). A device variant declares
-the pin map above and the PA control lines so TX keys up. The GNSS is on UART1, which
-stock Meshtastic supports.
+The target is Meshtastic, from a fork tracked as the `firmware` submodule
+([LimesKey/firmware](https://github.com/LimesKey/firmware)). The fork holds only the v1
+(ESP32-C6) variant so far; the v2 variant, with the pin map above and the PA control lines,
+gets written during bring-up. The GNSS is on UART1, which stock Meshtastic supports. The
+radio hardware could also run MeshCore, but there is no port.
 
 ```bash
 git clone --recurse-submodules https://github.com/LimesKey/parsnip-node.git
@@ -243,26 +280,35 @@ git clone --recurse-submodules https://github.com/LimesKey/parsnip-node.git
 | `parsnip.kicad_pro` | KiCad project (KiCad 10.99 nightly format; stable 10.0 cannot open it) |
 | `*.kicad_sch` | Schematic sheets: seven top-level sheets plus five sub-sheets under the MCU page |
 | `parsnip.kicad_pcb` | Board |
-| `lib/` | Project symbols, footprints and 3D models |
-| `production/` | Gerbers, BOM, pick-and-place |
-| `docs/` | Datasheets and photos |
+| `parsnip-schematic.pdf` | The whole schematic as a 12-page PDF |
+| `lib/` | Project symbols, footprints, 3D models and README images. The ESP32-S3-WROOM-1U model is Espressif's ([espressif/kicad-libraries](https://github.com/espressif/kicad-libraries), CC BY-SA 4.0) |
+| `production/` | Gerbers, BOM, pick-and-place (the pre-order set, see [Building one](#building-one)) |
+| `firmware/` | Meshtastic fork (submodule) |
+| `code/pd-config/` | TPS25751 PD configuration and its one-time EEPROM flasher |
+| `code/render/` | Blender scripts for the README renders |
+| `code/3d/` | Generator for the J14 header's 3D model |
+| `code/claude/` | Board settings for the KiCad review scripts (`pcb-skills` submodule) |
+| `docs/datasheets/` | Datasheets for every IC, module and connector |
+| `docs/fab/` | Fab notes, costing and order logs |
+| `docs/DESIGN-INTENT.md` | The requirements the design is checked against |
+| `docs/TODO.md` | Open work |
 | `JOURNAL.md` | Design log |
-| `v1/` | The previous single-cell board |
+| `v1/` | The previous single-cell board and its GNSS test code |
 
 ## v1 in the field
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/img/pcb-front-table.png" alt="Assembled v1 board on the bench" width="260">
+      <img src="docs/img/pcb-front-table.avif" alt="Assembled v1 board on the bench" width="260">
       <br><sub><b>Assembled board</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/img/pcb-outside.png" alt="v1 during outdoor testing, front" width="260">
+      <img src="docs/img/pcb-outside.avif" alt="v1 during outdoor testing, front" width="260">
       <br><sub><b>Outdoor testing</b></sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/img/pcb-outside-back.png" alt="v1 during outdoor testing, back" width="260">
+      <img src="docs/img/pcb-outside-back.avif" alt="v1 during outdoor testing, back" width="260">
       <br><sub><b>Outdoor testing, back</b></sub>
     </td>
   </tr>
