@@ -49013,9 +49013,9 @@
 			)
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/RF_Module.3dshapes/ESP32-S3-WROOM-1.step"
+		(model "${KIPRJMOD}/lib/3d-models/ESP32-S3-WROOM-1U.stpZ"
 			(offset
-				(xyz 0 0 0)
+				(xyz -9 -12.75 0)
 			)
 			(scale
 				(xyz 1 1 1)
