@@ -84,6 +84,9 @@ first valid input wins.
 The full schematic is [parsnip-schematic.pdf](parsnip-schematic.pdf) (12 pages: cover,
 block diagram, power tree, then the circuit sheets). Click a page for full size.
 
+To compare the two antenna paths, open the [LoRa front end](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2FLimesKey%2Fparsnip-node%2Fblob%2Fmain%2Flora.kicad_sch&view=schematic) and
+[GNSS antenna circuit](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2FLimesKey%2Fparsnip-node%2Fblob%2Fmain%2Fgnss.kicad_sch&view=schematic) in separate browser tabs.
+
 <table>
   <tr>
     <td align="center" width="33%">
